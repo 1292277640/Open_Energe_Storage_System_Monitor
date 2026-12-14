@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>储能远程监控平台 · 功能说明与使用手册</title>
+<style>
+:root{
+  --navy:#0f2a4a; --navy-2:#16375e; --primary:#2563eb; --primary-dark:#1d4ed8;
+  --bg:#f1f5f9; --card:#ffffff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --code-bg:#f8fafc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",-apple-system,sans-serif;
+  background:var(--bg); color:var(--text); font-size:15px; line-height:1.75;
+}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- 布局 ---------- */
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:290px;flex:0 0 290px;background:var(--navy);color:#cbd5e1;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#334f73;border-radius:3px}
+.sb-brand{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.09)}
+.sb-brand .t{font-size:16px;font-weight:700;color:#fff;letter-spacing:.5px}
+.sb-brand .s{font-size:12px;color:#8fa6c4;margin-top:4px}
+.sb-nav{padding:12px 0 40px}
+.sb-nav .grp{padding:14px 20px 6px;font-size:11px;letter-spacing:1.5px;color:#5f7ba3;font-weight:700}
+.sb-nav a{
+  display:block;padding:7px 20px 7px 26px;color:#c3d3e8;font-size:13.5px;
+  border-left:3px solid transparent;
+}
+.sb-nav a:hover{background:rgba(255,255,255,.06);color:#fff;text-decoration:none}
+.sb-nav a.on{background:rgba(37,99,235,.28);color:#fff;border-left-color:#60a5fa;font-weight:600}
+
+.main{flex:1;min-width:0;padding:0 0 80px}
+.wrap{max-width:920px;margin:0 auto;padding:0 40px}
+
+/* ---------- 封面 ---------- */
+.hero{
+  background:linear-gradient(135deg,#0f2a4a 0%,#1d4ed8 100%);
+  color:#fff;padding:64px 40px 56px;margin-bottom:38px;
+}
+.hero .wrap{padding:0}
+.hero .kicker{font-size:13px;letter-spacing:3px;color:#a5c4f5;font-weight:700}
+.hero h1{font-size:34px;font-weight:800;letter-spacing:1px;margin:14px 0 10px;line-height:1.35}
+.hero .sub{font-size:15px;color:#c7d9f7;max-width:640px}
+.hero .meta{
+  margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;
+}
+.hero .meta span{
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);
+  padding:5px 14px;border-radius:999px;font-size:13px;
+}
+
+/* ---------- 正文 ---------- */
+h2{
+  font-size:23px;font-weight:800;margin:52px 0 8px;padding-top:20px;
+  border-top:2px solid var(--line);letter-spacing:.5px;
+}
+h2:first-of-type{border-top:none;padding-top:0;margin-top:0}
+h2 .num{
+  display:inline-block;background:var(--primary);color:#fff;font-size:14px;
+  width:30px;height:30px;line-height:30px;text-align:center;border-radius:8px;
+  margin-right:12px;vertical-align:2px;font-weight:700;
+}
+h3{font-size:17.5px;font-weight:700;margin:34px 0 10px;color:var(--navy)}
+h3::before{content:"▎";color:var(--primary);margin-right:4px}
+h4{font-size:15px;font-weight:700;margin:20px 0 8px;color:var(--navy-2)}
+p{margin:10px 0}
+ul,ol{margin:10px 0 10px 24px}
+li{margin:5px 0}
+code{
+  background:var(--code-bg);border:1px solid var(--line);border-radius:4px;
+  padding:1px 6px;font-family:Consolas,Monaco,"Courier New",monospace;font-size:13px;color:#be185d;
+}
+pre{
+  background:#0f2a4a;color:#e2e8f0;padding:16px 18px;border-radius:8px;
+  overflow-x:auto;margin:14px 0;font-size:12.5px;line-height:1.6;
+}
+pre code{background:none;border:none;color:inherit;padding:0;font-size:12.5px}
+
+/* 提示框 */
+.note,.warnbox,.riskbox,.tipbox{
+  border-radius:8px;padding:13px 16px;margin:14px 0;font-size:14px;line-height:1.7;
+}
+.note{background:#eff6ff;border-left:4px solid var(--primary)}
+.tipbox{background:#f0fdf4;border-left:4px solid var(--ok)}
+.warnbox{background:#fffbeb;border-left:4px solid var(--warn)}
+.riskbox{background:#fef2f2;border-left:4px solid var(--bad)}
+.riskbox b{color:var(--bad)}
+.note b,.tipbox b,.warnbox b{color:var(--navy)}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f8fafc;font-weight:700;color:var(--navy);white-space:nowrap}
+tbody tr:nth-child(even){background:#fcfdff}
+
+/* 徽标 */
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;color:#fff;white-space:nowrap;font-weight:600}
+.b-ok{background:var(--ok)} .b-off{background:#94a3b8} .b-bad{background:var(--bad)} .b-warn{background:var(--warn)} .b-info{background:var(--primary)}
+
+/* 步骤 */
+ol.steps{list-style:none;margin:16px 0 16px 0;counter-reset:s}
+ol.steps>li{
+  counter-increment:s;position:relative;padding-left:42px;margin:14px 0;
+}
+ol.steps>li::before{
+  content:counter(s);position:absolute;left:0;top:1px;
+  width:26px;height:26px;line-height:26px;text-align:center;
+  background:var(--primary);color:#fff;border-radius:50%;font-size:13px;font-weight:700;
+}
+
+/* 卡片式功能块 */
+.fcard{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:14px 0;
+}
+.fcard .hd{font-weight:700;color:var(--navy);font-size:15px;margin-bottom:6px}
+.fcard .bd{font-size:14px;color:#334155}
+
+/* 目录卡 */
+.tocgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:18px 0}
+.toccard{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;display:block;color:var(--text);
+}
+.toccard:hover{border-color:var(--primary);text-decoration:none;box-shadow:0 3px 12px rgba(37,99,235,.1)}
+.toccard .n{font-size:12px;color:var(--primary);font-weight:700}
+.toccard .t{font-weight:700;font-size:15px;margin:2px 0 4px}
+.toccard .d{font-size:12.5px;color:var(--muted);line-height:1.6}
+
+.footer{
+  margin-top:60px;padding:24px 0 0;border-top:1px solid var(--line);
+  color:var(--muted);font-size:13px;text-align:center;
+}
+@media(max-width:900px){
+  .layout{display:block}
+  .sidebar{position:static;width:100%;flex:none;height:auto}
+  .sb-nav{display:flex;flex-wrap:wrap;padding-bottom:14px}
+  .sb-nav .grp{display:none}
+  .sb-nav a{border-left:none;padding:6px 12px}
+  .wrap{padding:0 20px}
+  .hero{padding:40px 20px}
+  .hero h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="t">⚡ 储能远程监控平台</div>
+    <div class="s">功能说明与使用手册 · V1.0</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="grp">开始使用</div>
+    <a href="#s1">1 · 平台简介</a>
+    <a href="#s2">2 · 登录与账号安全</a>
+    <a href="#s3">3 · 界面总览</a>
+
+    <div class="grp">日常运营</div>
+    <a href="#s4">4 · 站点总览</a>
+    <a href="#s5">5 · 站点实时详情</a>
+    <a href="#s6">6 · GPS 定位</a>
+    <a href="#s7">7 · 历史曲线</a>
+    <a href="#s8">8 · 收益统计</a>
+    <a href="#s9">9 · 告警记录</a>
+
+    <div class="grp">远程控制</div>
+    <a href="#s10">10 · 远程关机指令</a>
+    <a href="#s11">11 · 指令记录</a>
+
+    <div class="grp">管理后台</div>
+    <a href="#s12">12 · 站点管理</a>
+    <a href="#s13">13 · 用户管理</a>
+    <a href="#s14">14 · 客户管理</a>
+    <a href="#s15">15 · 电价地域</a>
+
+    <div class="grp">附录</div>
+    <a href="#s16">16 · 权限对照表</a>
+    <a href="#s17">17 · 常见问题</a>
+    <a href="#s18">18 · 使用注意事项</a>
+  </nav>
+</aside>
+
+<main class="main">
+<div class="hero">
+  <div class="wrap">
+    <div class="kicker">储能远程监控平台</div>
+    <h1>功能说明与使用手册</h1>
+    <div class="sub">
+      面向运营方与产权客户的完整操作指南。覆盖实时监控、GPS 定位、远程控制、
+      收益统计、告警管理与后台配置全部功能。
+    </div>
+    <div class="meta">
+      <span>版本 V1.0</span>
+      <span>适用于 ess2 站点</span>
+      <span>管理员篇 + 客户篇</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ============ 1 ============ -->
+<h2 id="s1"><span class="num">1</span>平台简介</h2>
+
+<p>本平台是一套<strong>工商业储能电站远程监控系统</strong>。现场储能设备（EMS、PCS 变流器、BMS 电池管理系统、电表、GPS 模块）
+通过移动网络将运行数据持续上报至云端服务器，你在任何一台能上网的电脑或手机上打开浏览器，就能实时看到全部电站的运行状态。</p>
+
+<h3>核心能力</h3>
+<div class="tocgrid">
+  <div class="toccard" style="cursor:default">
+    <div class="n">实时监控</div>
+    <div class="t">秒级数据刷新</div>
+    <div class="d">SOC、光伏/电网/负载/电池功率、充放电量、电池温度等关键指标实时更新。</div>
+  </div>
+  <div class="toccard" style="cursor:default">
+    <div class="n">设备详情</div>
+    <div class="t">下钻到电芯</div>
+    <div class="d">BMS 电压电流、单体电芯电压温度一致性、PCS 三相电压电流与 IGBT 温度。</div>
+  </div>
+  <div class="toccard" style="cursor:default">
+    <div class="n">GPS 定位</div>
+    <div class="t">电站位置可查</div>
+    <div class="d">经纬度、定位时效、卫星数，一键跳转地图查看电站实际位置。</div>
+  </div>
+  <div class="toccard" style="cursor:default">
+    <div class="n">远程控制</div>
+    <div class="t">故障快速隔离</div>
+    <div class="d">远程下发 PCS 停机/开机、BMS 下电指令，全过程留痕可审计。</div>
+  </div>
+  <div class="toccard" style="cursor:default">
+    <div class="n">收益统计</div>
+    <div class="t">峰谷套利 + 光伏</div>
+    <div class="d">按各地分时电价自动核算套利收益与光伏发电收益，日/月口径齐备。</div>
+  </div>
+  <div class="toccard" style="cursor:default">
+    <div class="n">告警管理</div>
+    <div class="t">问题不遗漏</div>
+    <div class="d">设备告警自动入库，未处理告警在总览、站点树多处高亮提示。</div>
+  </div>
+</div>
+
+<h3>两种角色</h3>
+<p>平台区分两类账号，你当前使用的是哪一种，决定你能看到多少内容：</p>
+<table>
+  <thead><tr><th>角色</th><th>能看到什么</th><th>能做什么</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>管理员</b></td>
+      <td>全部客户、全部电站的数据</td>
+      <td>全部功能，含管理后台（建站点、建用户、配电价、改收益口径）</td>
+    </tr>
+    <tr>
+      <td><b>客户（产权方）</b></td>
+      <td>仅<strong>自己拥有产权</strong>的电站</td>
+      <td>查看实时/历史/收益、查看告警、对自有电站下发远程指令</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>产权隔离机制：</b>每个电站都归属到一个「客户」名下。客户账号登录后，系统只返回该客户名下的电站数据，
+  不在权限范围内的电站在列表中<strong>根本不出现</strong>；即使手动拼出其他电站的网址，也会被直接拒绝（403 无权访问）。
+  这是硬性隔离，不是界面上的隐藏。
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="s2"><span class="num">2</span>登录与账号安全</h2>
+
+<h3>2.1 登录</h3>
+<p>在浏览器中输入平台地址（形如 <code>http://&lt;服务器地址&gt;/ess2/login.php</code>），输入用户名与密码即可登录。
+建议把登录页加入浏览器书签，日常访问更方便。</p>
+
+<ol class="steps">
+  <li>打开平台登录页。</li>
+  <li>填写<b>用户名</b>与<b>密码</b>（注意区分大小写）。</li>
+  <li>点击「登录」。登录成功后进入「站点总览」页面。</li>
+</ol>
+
+<div class="warnbox">
+  <b>首次登录必做：</b>请立即点击右上角「修改密码」，把初始密码改成只有你自己知道的密码。
+  初始密码通常为统一发放，存在被他人猜到的风险。
+</div>
+
+<h3>2.2 修改密码</h3>
+<p>点击顶栏右上角的「修改密码」进入个人中心，填写三项内容：当前密码、新密码、确认新密码。</p>
+<ul>
+  <li>新密码<strong>至少 6 位</strong>；</li>
+  <li>两次输入的新密码必须一致；</li>
+  <li>新密码不能与当前密码相同。</li>
+</ul>
+<p>保存成功后，当前会话仍然有效，<strong>下次登录请使用新密码</strong>。</p>
+
+<h3>2.3 忘记密码怎么办</h3>
+<p>平台不提供自助找回。请联系平台管理员，管理员可在「管理后台 → 用户管理」中为你重置密码。
+重置后的初始密码为 <code>NewPass@123</code>，请登录后立即自行修改。</p>
+
+<h3>2.4 退出登录</h3>
+<p>使用完毕后点击右上角「退出」，特别是在公共电脑上。会话长时间不操作会自动失效。</p>
+
+<!-- ============ 3 ============ -->
+<h2 id="s3"><span class="num">3</span>界面总览</h2>
+
+<p>登录后界面分为三个区域，全站结构统一：</p>
+
+<table>
+  <thead><tr><th>区域</th><th>位置</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td><b>顶部导航栏</b></td><td>页面上方深蓝色横条</td><td>在六大功能模块之间切换；右侧显示当前账号。「管理后台」入口仅管理员可见</td></tr>
+    <tr><td><b>左侧站点树</b></td><td>页面左侧深色栏</td><td>按「客户 → 电站」层级列出你可访问的全部电站，一键跳转；带状态筛选与搜索</td></tr>
+    <tr><td><b>主内容区</b></td><td>右侧大片区域</td><td>显示当前功能的具体内容</td></tr>
+  </tbody>
+</table>
+
+<h3>3.1 左侧站点树的用法</h3>
+
+<div class="fcard">
+  <div class="hd">状态筛选标签</div>
+  <div class="bd">
+    树顶部有三个彩色标签：<span class="badge b-ok">在线</span>
+    <span class="badge b-bad">告警</span> <span class="badge b-off">离线</span>，
+    后面的数字是各状态的电站数量。<b>点击任一标签即可只看该状态的电站，再点一次取消筛选</b>，
+    便于快速定位异常站点。
+  </div>
+</div>
+
+<div class="fcard">
+  <div class="hd">搜索框</div>
+  <div class="bd">
+    输入客户名、电站名或 SN 的任意片段即可实时过滤。<b>支持模糊匹配</b>，例如输入「园区」会把所有名字含「园区」的电站筛出来。
+    搜索时会自动展开所有分组。
+  </div>
+</div>
+
+<div class="fcard">
+  <div class="hd">树节点标记（重要）</div>
+  <div class="bd">
+    每个电站节点右侧可能出现的标记含义：
+    <ul style="margin-bottom:0">
+      <li><b>彩色圆点</b>：绿=在线、红=告警、灰=离线</li>
+      <li><b>百分比数字</b>：该电站当前 SOC（剩余电量），颜色含义：<span style="color:#16a34a;font-weight:700">绿色≥60%</span>、<span style="color:#d97706;font-weight:700">橙色30%–60%</span>、<span style="color:#dc2626;font-weight:700">红色&lt;30%</span></li>
+      <li><b>红色数字角标</b>：未处理的告警条数</li>
+      <li><b>⌖ 图标</b>：<span style="color:#dc2626">该电站未成功定位</span>（无坐标、或超过 30 分钟没有新的定位数据）</li>
+      <li><b>⚙ 图标</b>：该电站有远程指令正在等待设备确认</li>
+    </ul>
+  </div>
+</div>
+
+<div class="tipbox">
+  <b>效率技巧：</b>把鼠标悬停在任一电站节点上，会弹出完整提示（电站名、SN、运行状态、未处理告警数、
+  是否有待确认指令、是否未定位），不用逐个点进去看。
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="s4"><span class="num">4</span>站点总览</h2>
+
+<p>点击顶栏「站点总览」进入，这是日常使用频率最高的页面。所有你有权限的电站以卡片形式平铺展示，
+一张卡片一个电站，<strong>一眼掌握全部电站的健康状况</strong>。</p>
+
+<h3>4.1 卡片上的信息</h3>
+<table>
+  <thead><tr><th>位置</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td>左上</td><td>电站名称；下方一行是 SN 序列号。管理员账号还会额外显示<b>产权客户名称</b>（未分配则显示「未分配客户」）</td></tr>
+    <tr><td>右上</td><td>运行状态徽标：<span class="badge b-ok">在线</span> <span class="badge b-bad">告警</span> <span class="badge b-off">离线</span></td></tr>
+    <tr><td>中部</td><td>SOC 进度条与百分比数字，蓝条越长电量越满</td></tr>
+    <tr><td>KPI 四宫格</td><td><b>光伏</b>发电功率、<b>电网</b>功率（正数=从电网购电）、<b>负载</b>用电功率、<b>电池</b>功率（正数=充电）</td></tr>
+    <tr><td>底部灰字</td><td>最近一次数据上报时间 · 今日充电量 / 今日放电量（kWh）</td></tr>
+    <tr><td>定位行</td><td><span class="badge b-ok">⌖ 已定位</span> 时显示经纬度与定位时间；<span class="badge b-bad">⌖ 未定位</span> 时显示最后定位时间或「无定位记录」</td></tr>
+    <tr><td>底部提示条</td><td>有未处理告警时显示「⚠ 未处理告警 N 条」；有指令待设备确认时显示「⚙ 有指令待设备确认」</td></tr>
+  </tbody>
+</table>
+
+<p><strong>点击任意卡片</strong>即进入该电站的实时详情页。</p>
+
+<div class="note">
+  <b>「暂无上报数据」是什么意思？</b>如果某张卡片显示这行字，说明该电站已在后台登记，
+  但设备尚未成功上报过任何一帧数据。通常是设备刚建档还没接入、网络中断，或设备断电。请联系现场或平台管理员排查。
+</div>
+
+<h3>4.2 典型使用流程（每日巡检）</h3>
+<ol class="steps">
+  <li>登录后进入站点总览，通览全部卡片，重点看<b>状态徽标</b>与<b>定位行</b>。</li>
+  <li>发现 <span class="badge b-bad">告警</span> 徽标或「未处理告警」提示 → 点击卡片进入详情页，再看「最近告警」区域。</li>
+  <li>发现 <span class="badge b-bad">⌖ 未定位</span> → 进入详情页看 GPS 卡片，判断是天线问题还是模块故障。</li>
+  <li>核对今日充放电量是否符合预期，SOC 是否处于合理区间。</li>
+  <li>需要深入分析趋势时，从详情页跳转到「历史曲线」或「收益统计」。</li>
+</ol>
+
+<!-- ============ 5 ============ -->
+<h2 id="s5"><span class="num">5</span>站点实时详情</h2>
+
+<p>从总览卡片或左侧站点树点击任一电站即可进入。本页把该电站的<strong>全部实时数据</strong>汇集在一起，
+<strong>每 10 秒自动刷新一次</strong>，无需手动刷新页面。</p>
+
+<h3>5.1 顶部八项 KPI</h3>
+<table>
+  <thead><tr><th>指标</th><th>含义</th><th>关注要点</th></tr></thead>
+  <tbody>
+    <tr><td><b>电池 SOC</b></td><td>剩余电量百分比</td><td>低于 20% 应及时关注是否影响后备供电能力</td></tr>
+    <tr><td><b>光伏功率</b></td><td>光伏实时发电功率 kW</td><td>白天应明显大于 0，持续为 0 需排查光伏侧</td></tr>
+    <tr><td><b>电网功率</b></td><td>与电网交换功率 kW，<strong>正数=购电，负数=上网卖电</strong></td><td>谷段充电时为正、峰段放电时应为负或接近 0</td></tr>
+    <tr><td><b>负载功率</b></td><td>站内负荷用电功率 kW</td><td>与生产班次是否吻合</td></tr>
+    <tr><td><b>电池功率</b></td><td>电池充放电功率 kW，<strong>正数=充电，负数=放电</strong></td><td>与电网、光伏的配合是否符合策略</td></tr>
+    <tr><td><b>今日充电量</b></td><td>当日累计充电 kWh</td><td>逐日对比，判断策略是否正常执行</td></tr>
+    <tr><td><b>今日放电量</b></td><td>当日累计放电 kWh</td><td>充放比接近 1 表示系统健康；差异过大要查</td></tr>
+    <tr><td><b>电池温度</b></td><td>电池舱/电池组温度 ℃</td><td>超过 45 ℃ 需留意散热，过高影响寿命与安全</td></tr>
+  </tbody>
+</table>
+
+<h3>5.2 SOC 仪表盘与电站信息</h3>
+<ul>
+  <li><b>左侧仪表盘</b>：直观显示 SOC，蓝色进度随电量增长。</li>
+  <li><b>右侧「电站信息」表</b>：额定功率（kW）、电池容量（kWh）、累计充电量、累计放电量、
+  <b>今日总收益</b>（并拆分套利收益与光伏收益）、最近上报时间、站点状态。</li>
+</ul>
+
+<h3>5.3 BMS 电池管理</h3>
+<p>电池管理系统是储能电站最需要看护的部分，本区块展示：</p>
+<table>
+  <thead><tr><th>字段</th><th>说明</th><th>异常参考</th></tr></thead>
+  <tbody>
+    <tr><td>电池组电压</td><td>整个电池组总电压 V</td><td>与电芯数×单体电压应基本吻合</td></tr>
+    <tr><td>电池组电流</td><td>总电流 A，正=充电</td><td>不应长期接近允许充/放电流上限</td></tr>
+    <tr><td>SOC / SOH</td><td>剩余电量% / 健康度%</td><td>SOH 随使用缓慢下降属正常，明显偏低需评估电池衰减</td></tr>
+    <tr><td>循环次数</td><td>累计充放电循环</td><td>用于评估剩余寿命</td></tr>
+    <tr><td>最高/最低电芯电压</td><td>含电芯编号，V</td><td><strong>压差超过 50mV 要注意</strong>，说明一致性变差</td></tr>
+    <tr><td>最高/最低电芯温度</td><td>含电芯编号，℃</td><td>温差大说明局部散热不均</td></tr>
+    <tr><td>允许充电/放电电流</td><td>BMS 当前允许的电流上限 A</td><td>接近 0 表示电池接近满电/空电正在保护</td></tr>
+    <tr><td>绝缘电阻</td><td>正负极对地绝缘电阻 kΩ</td><td><strong>数值明显下降是安全预警</strong>，需专业检查</td></tr>
+    <tr><td>环境温度</td><td>舱内温度 ℃</td><td>影响空调负荷与电池寿命</td></tr>
+    <tr><td>簇数 / 电芯数</td><td>配置规格</td><td>与设计值核对</td></tr>
+  </tbody>
+</table>
+
+<h3>5.4 PCS 逆变器</h3>
+<p>变流器是充放电的执行机构，本区块展示：</p>
+<ul>
+  <li><b>电网频率</b>与<b>功率因数</b>：频率应在 49.5–50.5 Hz 之间；功率因数越接近 1 越好。</li>
+  <li><b>A/B/C 三相电压与电流</b>：三相应基本平衡，某相明显偏差需查接线或负载。</li>
+  <li><b>有功功率 / 无功功率</b>：有功 kW 是实际充放电功率，无功 kvar 反映无功补偿情况。</li>
+  <li><b>直流电压 / 直流电流</b>：电池侧直流参数。</li>
+  <li><b>IGBT 温度 / 机柜温度</b>：功率器件温度，长期高温会降额甚至保护停机。</li>
+  <li><b>告警码</b>：显示「正常」表示无故障；出现代码时请对照设备手册，并联系厂家。</li>
+  <li><b>上报时间</b>：PCS 最后一帧数据的时间，可据此判断该子系统是否失联。</li>
+</ul>
+
+<h3>5.5 电芯电压 / 温度一致性图</h3>
+<p>图表区用柱状图展示各单体电芯电压、折线展示温度，并有一条<strong>红色虚线标示电压均值</strong>。</p>
+<div class="tipbox">
+  <b>怎么看这张图：</b>健康电池组的柱状图应该是「平顶」——所有柱子高度接近。
+  如果某根柱子明显冒出或凹下，说明那颗电芯（横轴 C 编号）电压异常，需要重点跟踪。
+  温度折线同理，应平缓波动，突然的尖峰代表局部过热。
+</div>
+
+<h3>5.6 站点设备与最近告警</h3>
+<ul>
+  <li><b>站点设备表</b>：列出本站登记的 EMS、PCS、BMS、光伏逆变器、GPS 等设备的类型、序列号、型号，便于报修时提供准确信息。</li>
+  <li><b>最近告警表</b>：最近 10 条告警，带级别标签（<span class="badge b-off">提示</span>
+  <span class="badge b-off">警告</span> <span class="badge b-bad">严重</span>）与内容描述。</li>
+</ul>
+
+<!-- ============ 6 ============ -->
+<h2 id="s6"><span class="num">6</span>GPS 定位</h2>
+
+<p>每个电站都配有 GPS/北斗定位模块，用于确认电站的<strong>物理位置</strong>，防止资产被非法移动，
+也方便运维人员快速导航到现场。</p>
+
+<h3>6.1 详情页「GPS 定位」卡片</h3>
+<table>
+  <thead><tr><th>字段</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><b>定位状态徽标</b></td><td><span class="badge b-ok">已定位</span> 或 <span class="badge b-bad">未定位</span></td></tr>
+    <tr><td><b>当前纬度 / 当前经度</b></td><td>精确到小数点后 7 位，WGS-84 原始坐标系。点击地图按钮时系统会自动换算为国内地图坐标系，标记位置准确无偏移</td></tr>
+    <tr><td><b>定位时效</b></td><td>距最后一次收到定位报文过了多久，<strong>每秒自动刷新</strong>。颜色代表新鲜度（见下表）</td></tr>
+    <tr><td><b>最后成功定位</b></td><td>最后一次成功获得有效坐标的时间点</td></tr>
+    <tr><td><b>可见卫星</b></td><td>当前搜到的卫星颗数。<strong>少于 4 颗通常无法定位</strong>，正常在 8 颗以上</td></tr>
+    <tr><td><b>水平精度 HDOP</b></td><td>定位精度因子，<strong>越小越准</strong>。1.0 以下很好，3 以上偏差较大</td></tr>
+    <tr><td><b>海拔</b></td><td>天线所在海拔高度（米）</td></tr>
+    <tr><td><b>最近定位报文</b></td><td>最后收到任意定位报文（含未定位状态）的时间</td></tr>
+    <tr><td><b>位置查看</b></td><td>「在高德地图中查看」按钮，点击在<b>新标签页</b>打开高德地图并标注该电站位置。已自动完成坐标转换，标记位置准确无偏移</td></tr>
+  </tbody>
+</table>
+
+<h3>6.2 定位时效颜色含义</h3>
+<table>
+  <thead><tr><th>时效</th><th>颜色</th><th>含义与处理建议</th></tr></thead>
+  <tbody>
+    <tr><td>小于 5 分钟</td><td><span class="badge b-ok">绿色</span></td><td>定位数据新鲜，正常</td></tr>
+    <tr><td>5 至 30 分钟</td><td><span class="badge b-warn">橙色</span></td><td>数据偏旧，可能信号较弱或上报不稳，建议留意</td></tr>
+    <tr><td>超过 30 分钟，或从未上报</td><td><span class="badge b-bad">红色</span></td><td><strong>定位已失效</strong>，需现场检查 GPS 天线</td></tr>
+  </tbody>
+</table>
+
+<h3>6.3 「未定位」的判定与常见原因</h3>
+<p>满足以下<b>任一条件</b>即判为未定位，卡片会显示红色徽标并弹出警示条：</p>
+<ul>
+  <li>模块上报状态为「未成功定位」（<code>fix = 0</code>）；</li>
+  <li>没有有效的经纬度坐标，或坐标为 0、超出合理范围；</li>
+  <li>最后一次成功定位距今<strong>超过 30 分钟</strong>。</li>
+</ul>
+
+<h4>常见原因排查顺序</h4>
+<ol class="steps">
+  <li><b>天线安装位置</b>：GPS 天线必须放在室外或靠近窗口的开阔处。放在金属机柜内部、地下室、
+  或紧贴金属板，都会导致收不到卫星信号。这是最常见的原因。</li>
+  <li><b>天线连接</b>：检查天线馈线是否松动、脱落、被压断。</li>
+  <li><b>可见卫星数</b>：如果卫星数长期在 0–3 颗，基本可确认是天线或安装位置问题。</li>
+  <li><b>供电与模块状态</b>：确认 GPS 模块供电正常、设备本身在线（若整站离线则先恢复通信）。</li>
+  <li><b>强干扰源</b>：附近有大功率发射设备时可能干扰，尝试调整天线位置。</li>
+</ol>
+
+<div class="note">
+  <b>未定位不影响其他数据：</b>GPS 模块与储能主系统相互独立。即使显示「未定位」，
+  电站的功率、SOC、电池数据照常上报，远程监控与指令功能不受影响。但如需派人到场，
+  请结合电站地址信息确认位置。
+</div>
+
+<h3>6.4 其他位置的定位提示</h3>
+<ul>
+  <li><b>站点总览卡片</b>：每张卡片底部都有定位行，显示坐标或「未定位」。</li>
+  <li><b>左侧站点树</b>：未定位的电站节点右侧会出现 <b>⌖</b> 标记，鼠标悬停可看到「未定位」提示。</li>
+</ul>
+
+<!-- ============ 7 ============ -->
+<h2 id="s7"><span class="num">7</span>历史曲线</h2>
+
+<p>点击顶栏「历史曲线」进入。本页用于查看一段时间内的数据趋势，是分析运行策略、
+排查异常、做月度报告的主要工具。</p>
+
+<h3>7.1 选择电站与时间范围</h3>
+<ul>
+  <li><b>电站选择</b>：页面左上角的下拉框，切换后自动加载。仅列出你有权限的电站。</li>
+  <li><b>时间范围</b>：右上角四个按钮 —— <b>今天</b> / <b>近24小时</b> / <b>近7天</b> / <b>近30天</b>，
+  点击即切换（默认近 24 小时）。7 天与 30 天为按小时平均后的趋势，便于看整体规律。</li>
+</ul>
+
+<h3>7.2 两张图表</h3>
+<div class="fcard">
+  <div class="hd">SOC / 电池温度</div>
+  <div class="bd">
+    蓝色折线为 SOC（对应左轴），橙色折线为电池温度（对应右轴）。
+    <b>看 SOC 的「充电爬升 → 放电下降」节奏</b>是否符合设定的充放电策略，
+    以及温度是否随功率变化而平稳波动。
+  </div>
+</div>
+<div class="fcard">
+  <div class="hd">功率曲线 (kW)</div>
+  <div class="bd">
+    四条曲线：光伏（橙，带面积）、电网（灰，购电为正）、负载（绿）、电池（蓝，充电为正）。
+    <b>典型形态</b>：白天光伏隆起，同时给负载供电并给电池充电；
+    峰时段电池功率转负（放电）而电网功率下降甚至为负。
+    如果曲线形态长期与预期不符，说明充放电策略可能需要优化。
+  </div>
+</div>
+
+<div class="tipbox">
+  <b>交互提示：</b>鼠标移到图表上会显示该时刻的完整数值；点击图例中的名称可隐藏/显示对应曲线，
+  便于单独观察某一条；也可以拖动图表下方的缩放条查看细节。
+</div>
+
+<!-- ============ 8 ============ -->
+<h2 id="s8"><span class="num">8</span>收益统计</h2>
+
+<p>点击顶栏「收益统计」进入。本页按<strong>各地分时电价</strong>自动核算电站的经济效益，
+把「套利赚了多少」和「光伏省了多少」都算清楚。</p>
+
+<h3>8.1 收益是怎么算出来的</h3>
+<div class="fcard">
+  <div class="hd">峰谷套利收益</div>
+  <div class="bd">
+    利用电价差在低价时段充电、高价时段放电赚取差价：<br>
+    <b>套利收益 = 放电量 × 放电时段电价 − 充电量 × 充电时段电价</b>
+  </div>
+</div>
+<div class="fcard">
+  <div class="hd">光伏发电收益</div>
+  <div class="bd">
+    光伏发电自发自用，替代了原本要从电网购买的电量，按<strong>发电时段对应的电价</strong>折算为收益。
+  </div>
+</div>
+<p>统计由服务器后台定时任务<strong>每 10 分钟自动重算</strong>一次，无需人工干预。</p>
+
+<h3>8.2 六项今日 KPI</h3>
+<table>
+  <thead><tr><th>指标</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><b>今日总收益</b></td><td>峰谷套利 + 光伏收益之和</td></tr>
+    <tr><td><b>今日峰谷套利</b></td><td>当天通过电价差赚取的收益</td></tr>
+    <tr><td><b>今日光伏收益</b></td><td>当天光伏发电折算的收益</td></tr>
+    <tr><td><b>今日光伏发电</b></td><td>光伏当日发电量 kWh</td></tr>
+    <tr><td><b>今日充电量 / 今日放电量</b></td><td>电池当日充放电量 kWh</td></tr>
+  </tbody>
+</table>
+
+<h3>8.3 近 30 天收益图</h3>
+<p>柱状图为<strong>堆叠</strong>模式：蓝色为光伏收益、橙色为峰谷套利，两根柱子叠起来就是当天总收益；
+绿色折线单独标示总收益走势。可用于观察收益稳定性、识别异常低收益日。</p>
+
+<h3>8.4 按月统计</h3>
+<p>右下表格列出近 12 个月的数据，逐月展示：光伏发电量、光伏收益、充电量、放电量、套利收益、总收益。
+<strong>适合做季度/年度经营分析</strong>，也便于对比不同月份的电价政策影响。</p>
+
+<h3>8.5 本站分时电价</h3>
+<p>页面下方列出该电站所在地域的<b>分时电价表</b>（尖/峰/平/谷四个时段的范围与单价）。
+核对这张表与当地实际电价是否一致——如果电价配置错了，收益核算结果就会失真。
+发现不一致请联系管理员在「管理后台 → 电价地域」修改。</p>
+
+<div class="warnbox">
+  <b>为什么收益显示为「—」？</b>页面中所有金额显示「—」时，通常是该电站<b>还没有关联电价地域</b>。
+  请管理员到「管理后台 → 电价地域 → 站点与地域关联」里为它指定地域。
+</div>
+
+<!-- ============ 9 ============ -->
+<h2 id="s9"><span class="num">9</span>告警记录</h2>
+
+<p>点击顶栏「告警记录」进入。这里汇总你权限范围内所有电站的告警，最新的排在最前面。</p>
+
+<h3>9.1 告警级别</h3>
+<table>
+  <thead><tr><th>级别</th><th>含义</th><th>建议响应</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge b-off">提示</span></td><td>一般性提示信息</td><td>了解即可</td></tr>
+    <tr><td><span class="badge b-off">警告</span></td><td>参数偏离正常范围，尚不影响运行</td><td>持续跟踪，择机处理</td></tr>
+    <tr><td><span class="badge b-bad">严重</span></td><td>影响运行或存在安全风险</td><td><b>立即处理</b>，必要时远程停机隔离</td></tr>
+  </tbody>
+</table>
+
+<h3>9.2 告警列表字段</h3>
+<ul>
+  <li><b>时间</b>：告警发生时间</li>
+  <li><b>站点</b>：所属电站</li>
+  <li><b>代码</b>：设备侧的标准告警代码，报修时提供此代码可加速定位</li>
+  <li><b>内容</b>：人类可读的描述，如「电芯电压偏高告警（3.428V）」</li>
+  <li><b>状态</b>：<b style="color:#dc2626">未处理</b> 或「已处理 + 处理时间」</li>
+</ul>
+
+<h3>9.3 处理告警</h3>
+<p><strong>管理员账号</strong>在「操作」列有「标记处理」按钮，点击即把该告警置为已处理，
+之后不再出现在未处理统计中。客户账号可以看到状态但无此按钮。</p>
+
+<div class="tipbox">
+  <b>建议的工作习惯：</b>未处理告警会同时出现在左侧站点树的红色角标和站点总览卡片的提示条上，
+  形成持续提醒。处理完现场问题后，请管理员及时点「标记处理」，
+  否则这些提醒会一直挂着，时间久了反而容易忽略新的告警。
+</div>
+
+<!-- ============ 10 ============ -->
+<h2 id="s10"><span class="num">10</span>远程关机指令</h2>
+
+<p>这是本平台<b>最需要谨慎使用</b>的功能。当现场出现异常（消防联动、故障隔离、设备异响、
+检修需要断电等）而人员无法立即到场时，可通过平台远程下发指令让设备停机。</p>
+
+<h3>10.1 三种指令</h3>
+<table>
+  <thead><tr><th>指令</th><th>设备侧效果</th><th>能否远程恢复</th><th>风险等级</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>PCS 停机</b></td>
+      <td>变流器停止充放电进入待机；<b>电池与 BMS 保持在线，继续上报数据</b></td>
+      <td><span class="badge b-ok">可以</span>，再下发「PCS 开机」即可</td>
+      <td>低</td>
+    </tr>
+    <tr>
+      <td><b>PCS 开机</b></td>
+      <td>变流器启动并网，恢复充放电</td>
+      <td>—</td>
+      <td>低</td>
+    </tr>
+    <tr>
+      <td><b>BMS 下电</b></td>
+      <td>断开电池簇主继电器，电池系统断电</td>
+      <td><span class="badge b-bad">不可以</span>，<b>必须现场人工上电</b></td>
+      <td><span class="badge b-bad">高危</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="riskbox">
+  <b>⚠ 高危操作提醒 —— BMS 下电</b><br>
+  执行「BMS 下电」后，设备将<b>立即失去通信、停止上报数据</b>，平台上看不到该电站的任何信息，
+  且<b>无法通过平台恢复</b>，必须派人到现场手动上电。
+  非紧急情况请勿使用；如果只是想让设备停止充放电，请使用「PCS 停机」，它可逆且不会失联。
+</div>
+
+<h3>10.2 谁能下发指令</h3>
+<table>
+  <thead><tr><th>角色</th><th>可下发的范围</th></tr></thead>
+  <tbody>
+    <tr><td><b>管理员</b></td><td>全部电站</td></tr>
+    <tr><td><b>客户</b></td><td><b>仅自己拥有产权</b>的电站。对非自有电站即使构造请求也会被拒绝，且指令不会入库</td></tr>
+  </tbody>
+</table>
+
+<h3>10.3 完整下发流程</h3>
+<p>进入电站详情页，页面下方有「远程关机操作」面板，操作步骤如下：</p>
+
+<ol class="steps">
+  <li>
+    <b>填写下发原因（必填）</b><br>
+    在输入框中写下本次操作的原因，例如「现场检修」「消防联动」「故障隔离」。
+    这段文字会永久记录在指令日志中作为审计依据，最多 200 字。
+    <br><span style="color:#dc2626">未填写原因就点击按钮，系统会提示「请先填写下发原因」并中止。</span>
+  </li>
+  <li>
+    <b>点击对应指令按钮</b>：PCS 停机 / PCS 开机 / BMS 下电。
+  </li>
+  <li>
+    <b>阅读确认弹窗并确认</b>：弹窗会说明该指令的具体后果，点击「确定」继续。
+    <br>如果执行的是 <b>BMS 下电</b>，还会<b>再弹一次高危确认</b>，提示「设备将失联，必须现场上电」，
+    需再次确认。两次确认中任意一次点「取消」，指令都不会下发。
+  </li>
+  <li>
+    <b>等待回执</b>：提交后页面顶部出现绿色提示「指令已受理（编号 #N），等待设备回执」。
+    设备通常在数秒内响应，响应后「最近指令记录」表格中的状态会变为
+    <span class="badge b-ok">执行成功</span>。
+  </li>
+</ol>
+
+<h3>10.4 指令状态说明</h3>
+<table>
+  <thead><tr><th>状态</th><th>含义</th><th>该怎么理解</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge b-off">待下发</span></td><td>已受理，正在排队投递给设备</td><td>正常中间态，通常只持续几秒</td></tr>
+    <tr><td><span class="badge b-ok">已下发</span></td><td>已发送到设备，等待设备回执</td><td>若长时间停留在此状态，说明设备可能未响应</td></tr>
+    <tr><td><span class="badge b-ok">执行成功</span></td><td>设备已回执确认执行</td><td>操作完成，可到实时数据区核对效果</td></tr>
+    <tr><td><span class="badge b-bad">执行失败</span></td><td>设备回执报错</td><td>查看「回执」列的错误说明，联系厂家</td></tr>
+    <tr><td><span class="badge b-bad">超时未回执</span></td><td>下发 60 秒内设备未回执</td><td>设备可能离线或未实现该指令，请现场确认设备实际状态</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>关于「超时未回执」：</b>超时<b>不等于指令没有执行</b>。设备可能收到了指令但回执链路中断。
+  因此出现超时时，<b>务必通过实时数据判断设备真实状态</b>（例如 PCS 功率是否归零），
+  不要盲目重复下发。必要时电话联系现场确认。
+</div>
+
+<h3>10.5 防误触与防重复机制</h3>
+<ul>
+  <li><b>原因必填</b>：强制填写操作理由，形成审计痕迹。</li>
+  <li><b>二次确认</b>：所有指令下发前都需确认；BMS 下电需<b>三次确认</b>（原因校验 + 主确认 + 高危确认）。</li>
+  <li><b>禁止重复下发</b>：同一电站存在「待下发」或「已下发」状态的指令时，
+  三个按钮会被<b>禁用变灰</b>，页面同时显示提示「指令 #N 正在等待设备确认，此期间不可重复下发」。
+  等设备回执或超时后按钮才会恢复可用。</li>
+  <li><b>全程留痕</b>：记录下发人（含姓名快照）、下发时间、投递时间、回执时间与回执内容。</li>
+</ul>
+
+<h3>10.6 下发后如何验证效果</h3>
+<p>指令显示「执行成功」后，<strong>不要就此结束</strong>，请回到实时数据区核对：</p>
+<table>
+  <thead><tr><th>指令</th><th>验证方法</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>PCS 停机</td>
+      <td>「电池功率」应归零或接近零；PCS 区块的「有功功率」归零、状态显示「停机」；
+      <b>BMS 区块仍有数据在上报</b>（这是与 BMS 下电的关键区别）</td>
+    </tr>
+    <tr>
+      <td>PCS 开机</td>
+      <td>「电池功率」恢复非零；光伏/负载功率恢复正常；PCS 状态显示「并网运行」</td>
+    </tr>
+    <tr>
+      <td>BMS 下电</td>
+      <td>页面数据全部停止更新（「最近上报」时间不再变化），左侧站点树中该电站会转为「离线」。
+      <b>这是预期行为，此时需安排人员现场上电。</b></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>10.7 详情页的「最近指令记录」</h3>
+<p>操作面板下方列出本站点最近 8 条指令，含时间、指令类型、下发人、状态，
+点击右下角「指令记录」可跳转到完整审计页查看全部历史。</p>
+
+<!-- ============ 11 ============ -->
+<h2 id="s11"><span class="num">11</span>指令记录</h2>
+
+<p>点击顶栏「指令记录」进入。这是远程指令的<b>完整审计日志</b>，用于事后追溯「谁、在什么时候、
+因为什么原因、对哪个电站、下发了什么指令、结果如何」。</p>
+
+<h3>11.1 统计概览</h3>
+<p>页面顶部四个数字卡片，按当前筛选范围实时统计：</p>
+<ul>
+  <li><b>指令总数</b>：符合条件的指令条数</li>
+  <li><b>执行成功</b>：设备确认执行成功（acked）的条数</li>
+  <li><b>等待回执</b>：仍处于「待下发」或「已下发」状态</li>
+  <li><b>失败 / 超时</b>：执行失败或超时未回执的条数 —— <b>这个数字值得定期回顾</b></li>
+</ul>
+
+<h3>11.2 筛选与翻页</h3>
+<p>筛选栏支持三个条件组合查询，点击「筛选」生效，点击「重置」清空：</p>
+<ul>
+  <li><b>站点</b>：指定某一个电站，或「全部站点」</li>
+  <li><b>指令类型</b>：PCS 停机 / PCS 开机 / BMS 下电</li>
+  <li><b>状态</b>：待下发 / 已下发 / 执行成功 / 执行失败 / 超时未回执</li>
+</ul>
+<p>每页显示 30 条，底部为页码导航。可把 URL 收藏为书签，例如
+<code>admin_commands.php?status=timeout</code> 直达「所有超时指令」，便于定期巡检。</p>
+
+<h3>11.3 列表字段</h3>
+<table>
+  <thead><tr><th>字段</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>编号</td><td>指令的唯一编号（#N），与设备侧回执对应</td></tr>
+    <tr><td>下发时间</td><td>指令提交到平台的时刻</td></tr>
+    <tr><td>站点</td><td>电站名称与 SN（可点击跳转到详情页）</td></tr>
+    <tr><td>指令</td><td>具体的指令名称</td></tr>
+    <tr><td>下发人</td><td>操作者姓名（快照记录，即使该账号后来改名也不影响历史记录）</td></tr>
+    <tr><td>原因</td><td>下发时填写的理由</td></tr>
+    <tr><td>状态</td><td>状态徽标，下方附带回执时间</td></tr>
+    <tr><td>回执</td><td>设备返回的结果代码与说明文字</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>权限：</b>管理员可见全部电站的指令记录；客户账号<b>只能看到自己产权电站</b>的指令记录，
+  这是自动过滤的，无需手动筛选。
+</div>
+
+<h3>11.4 建议的审计节奏</h3>
+<ul>
+  <li><b>每周</b>：筛选状态「超时未回执」，确认这些指令最终是否真正生效，是否有设备通信隐患。</li>
+  <li><b>每月</b>：通览一遍 BMS 下电指令，确认每一次都是必要操作而非误触。</li>
+  <li><b>出现争议时</b>：按时间排序，结合下发原因与下发人还原操作过程。</li>
+</ul>
+
+<!-- ============ 12 ============ -->
+<h2 id="s12"><span class="num">12</span>站点管理</h2>
+
+<div class="note">
+  <b>本章及以下属「管理后台」内容，仅管理员账号可用。</b>
+  点击顶栏「管理后台」进入，后台各页面顶部有横向切换菜单：
+  站点 / 用户 / 客户 / 电价地域。
+</div>
+
+<p>「管理后台 → 站点管理」是电站档案的维护入口。新增电站必须在此登记，
+<strong>未登记的 SN 上报数据会被系统直接丢弃</strong>。</p>
+
+<h3>12.1 新增电站</h3>
+<ol class="steps">
+  <li>在页面上方表单中填写字段（见下表）。</li>
+  <li>点击「保存」，提示「站点已保存」即成功。</li>
+  <li>新电站会立即出现在下方列表，并在站点总览中显示卡片（首次为「暂无上报数据」，等设备上线）。</li>
+</ol>
+
+<table>
+  <thead><tr><th>字段</th><th>必填</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><b>站点 SN</b></td><td>是</td><td><b>关键字段</b>。设备上报 MQTT 消息时使用的主题标识，必须与设备固件中的 SN 完全一致，否则数据无法入库。如 <code>ESS20260901001</code></td></tr>
+    <tr><td><b>站点名称</b></td><td>是</td><td>界面上显示的电站名称，建议包含地理位置与用途，如「示范园区A座储能站」</td></tr>
+    <tr><td>地址</td><td>否</td><td>详细地址，显示在详情页标题下方</td></tr>
+    <tr><td>额定功率 (kW)</td><td>否</td><td>PCS 铭牌功率，用于配置核对</td></tr>
+    <tr><td>电池容量 (kWh)</td><td>否</td><td>电池额定容量，用于配置核对</td></tr>
+    <tr><td><b>产权客户</b></td><td>否</td><td><b>决定数据权限归属</b>。指定后，该客户名下账号即可看到此电站。选「未分配」则仅管理员可见</td></tr>
+    <tr><td><b>电价地域</b></td><td>否</td><td>决定收益核算使用哪套分时电价。选「未分配」则该站不计收益（收益显示「—」）</td></tr>
+  </tbody>
+</table>
+
+<div class="riskbox">
+  <b>⚠ 关于「删除」按钮：</b>点击删除会<b>连同该电站的所有历史数据一并清除</b>（遥测、BMS、电芯、告警、收益、指令记录），
+  且<b>无法恢复</b>。系统会弹出确认框，确认前请务必核实。
+  如果只是电站停用，建议保留档案而不要删除。
+</div>
+
+<h3>12.2 修改与查看</h3>
+<ul>
+  <li>点击列表中某行的「编辑」按钮，上方表单会切换为编辑模式并载入现有数据；
+  修改后点「保存」，点「取消编辑」返回新增模式。</li>
+  <li>列表实时显示：ID、SN、名称、地址、功率/容量、产权客户、状态（含未处理告警数，如「alarm (⚠2)」）、
+  最近上报时间。</li>
+</ul>
+
+<h3>12.3 典型配置流程（新电站接入）</h3>
+<ol class="steps">
+  <li>先在「管理后台 → 客户管理」确认产权客户已存在（不存在则先创建）。</li>
+  <li>确认「电价地域」中已有所在地域及电价配置（不存在则先创建）。</li>
+  <li>回到「站点管理」，填写 SN、名称、功率容量，选择产权客户与电价地域，保存。</li>
+  <li>通知现场设备按登记的 SN 配置 MQTT 上报参数并开机。</li>
+  <li>回到「站点总览」确认卡片由「暂无上报数据」变为正常显示实时数据，即接入成功。</li>
+</ol>
+
+<!-- ============ 13 ============ -->
+<h2 id="s13"><span class="num">13</span>用户管理</h2>
+
+<p>「管理后台 → 用户管理」负责账号的开通、密码重置与删除。</p>
+
+<h3>13.1 新增用户</h3>
+<table>
+  <thead><tr><th>字段</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><b>用户名</b></td><td>登录用账号，不能为空，<b>不允许重复</b>（重复会提示「创建失败：用户名可能已存在」）</td></tr>
+    <tr><td>显示名称</td><td>界面上展示的姓名，会记录到指令日志的「下发人」字段。建议填写真实姓名</td></tr>
+    <tr><td><b>初始密码</b></td><td><b>至少 6 位</b>。创建后请通过安全方式告知用户，并提醒其立即自行修改</td></tr>
+    <tr><td><b>角色</b></td><td>客户（仅查看自有产权站点）/ 管理员（全部权限）</td></tr>
+    <tr><td><b>关联客户</b></td><td>角色选「客户」时必选，决定该账号能看到哪些电站。选「不关联」则该账号看不到任何电站</td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>权限授予要谨慎：</b>「管理员」角色拥有全部电站的查看权、远程指令权与后台配置权。
+  请仅授予平台运营人员，普通产权客户一律使用「客户」角色。
+</div>
+
+<h3>13.2 重置密码</h3>
+<p>点击用户行右侧的「重置密码」按钮并确认，密码即被重置为固定的初始密码
+<code>NewPass@123</code>。请立即通知用户登录后通过右上角「修改密码」自行更换。</p>
+
+<h3>13.3 删除用户</h3>
+<p>点击「删除」并确认。注意：<strong>不能删除当前登录的账号</strong>（系统会提示「不能删除当前登录账号」）。
+删除用户不会影响其历史操作记录——指令日志中的「下发人」为姓名快照，会保留下来。</p>
+
+<h3>13.4 账号规划建议</h3>
+<ul>
+  <li>每个产权客户至少建一个客户账号，关联到对应的客户档案。</li>
+  <li>同一客户有多人需要查看时，可以建多个账号（如「张工」「李经理」），便于指令日志区分操作人。</li>
+  <li>人员离职后及时删除账号。</li>
+</ul>
+
+<!-- ============ 14 ============ -->
+<h2 id="s14"><span class="num">14</span>客户管理</h2>
+
+<p>「管理后台 → 客户管理」维护<b>产权方档案</b>。客户是权限体系的根基：
+电站归属到客户，用户关联到客户，从而形成「用户 → 客户 → 电站」的权限链条。</p>
+
+<h3>14.1 新增客户</h3>
+<table>
+  <thead><tr><th>字段</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><b>客户名称（产权方）</b></td><td>不能为空。建议填写完整主体名称，如「XX 园区运营有限公司」</td></tr>
+    <tr><td>联系人</td><td>日常对接人姓名，便于运维沟通</td></tr>
+    <tr><td>联系电话</td><td>对接人电话</td></tr>
+  </tbody>
+</table>
+
+<h3>14.2 客户列表</h3>
+<p>列表显示：客户 ID、名称、联系人、电话、<strong>拥有站点数</strong>、<strong>关联账号数</strong>、创建时间。
+后两项数字用于核对权限配置是否完整 ——
+例如「拥有站点数」为 0，说明还没给该客户分配电站；「关联账号数」为 0，说明该客户还没有登录账号。</p>
+
+<div class="note">
+  <b>为什么要先建客户？</b>因为电站的产权归属、账号的可见范围都挂在客户上。
+  正确的建档顺序是：<b>先建客户 → 再建电站并指定产权客户 → 最后建账号并关联客户</b>。
+  这个顺序能避免反复修改关联关系。
+</div>
+
+<!-- ============ 15 ============ -->
+<h2 id="s15"><span class="num">15</span>电价地域</h2>
+
+<p>「管理后台 → 电价地域」用于配置各地的<b>分时电价政策</b>，并把电站关联到对应的地域。
+收益统计完全依赖这里的配置，<strong>电价配错，收益就算错</strong>。</p>
+
+<h3>15.1 新增地域</h3>
+<ol class="steps">
+  <li>在「新增地域」表单中填写<b>地域名称</b>（必填，如「江苏工商业」）与备注（选填，如「典型两充两放价目」）。</li>
+  <li>点击「添加地域」，系统提示「地域已添加（请在下方配置分时电价）」。</li>
+  <li>在随后出现的地域卡片中，逐个添加该地的分时时段与电价。</li>
+</ol>
+
+<h3>15.2 配置分时时段</h3>
+<p>每个地域下可添加多个时段，每个时段需填四项：</p>
+<table>
+  <thead><tr><th>字段</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><b>时段</b></td><td>尖 / 峰 / 平 / 谷 四种类型，界面上用不同颜色徽标区分</td></tr>
+    <tr><td><b>开始</b></td><td>时段起始时刻，如 <code>08:00</code></td></tr>
+    <tr><td><b>结束</b></td><td>时段结束时刻。跨越到次日零点的时段，结束填 <code>00:00</code></td></tr>
+    <tr><td><b>电价</b></td><td>该时段电价，单位「元/kWh」，支持 4 位小数，如 <code>1.0235</code></td></tr>
+  </tbody>
+</table>
+
+<div class="warnbox">
+  <b>录入注意：</b>开始与结束时刻<b>不能相同</b>（会提示「开始与结束时刻不能相同」）；
+  时段不能重叠，否则收益核算会出现重复计算。建议在纸上先把一天 24 小时完整排好再录入。
+  错误的时段可用右侧「删除」按钮移除后重加。
+</div>
+
+<h3>15.3 站点与地域关联</h3>
+<p>页面最下方是「站点与地域关联」表格，列出全部电站与 SN，
+每行有一个下拉框选择所属地域（含「未分配」选项）。<strong>改完必须点击底部的「保存站点关联」</strong>，
+系统提示「已更新 N 个站点的地域关联」后才生效。</p>
+<p>关联修改后，该站的收益统计会在下一次定时核算（最多 10 分钟内）按新电价重算，
+「收益统计」页底部的分时电价表也会同步更新。</p>
+
+<h3>15.4 删除地域</h3>
+<p>地域卡片右上角有「删除地域」按钮。<strong>如果该地域下仍有关联电站，系统会拒绝删除</strong>并提示
+「该地域下仍有关联站点，请先转移站点」。需要先在上方关联表中把这些站点改到别的地域（或改为未分配），
+保存后再删除地域。</p>
+
+<h3>15.5 配置示例</h3>
+<p>假设某工业园执行典型「两充两放」电价，可这样录入：</p>
+<table>
+  <thead><tr><th>时段</th><th>开始</th><th>结束</th><th>电价（元/kWh）</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge b-warn">峰</span></td><td>08:00</td><td>12:00</td><td>1.0235</td></tr>
+    <tr><td><span class="badge b-info">平</span></td><td>12:00</td><td>17:00</td><td>0.6520</td></tr>
+    <tr><td><span class="badge b-warn">峰</span></td><td>17:00</td><td>21:00</td><td>1.0235</td></tr>
+    <tr><td><span class="badge b-info">平</span></td><td>21:00</td><td>23:00</td><td>0.6520</td></tr>
+    <tr><td><span class="badge b-ok">谷</span></td><td>23:00</td><td>00:00（次日）</td><td>0.3140</td></tr>
+  </tbody>
+</table>
+<p>上表即构成一天完整的 24 小时覆盖（谷段跨零点）。通过这个价差，
+云平台就能自动算出电池在谷段充电、峰段放电的套利收益。</p>
+
+<!-- ============ 16 ============ -->
+<h2 id="s16"><span class="num">16</span>权限对照表</h2>
+
+<p>下表汇总两类角色在各功能上的权限差异，可作快速查阅：</p>
+<table>
+  <thead><tr><th>功能</th><th>管理员</th><th>客户</th></tr></thead>
+  <tbody>
+    <tr><td>可见电站范围</td><td>全部客户全部电站</td><td>仅自有权属电站</td></tr>
+    <tr><td>站点总览</td><td><span class="badge b-ok">可</span>（含产权客户信息）</td><td><span class="badge b-ok">可</span></td></tr>
+    <tr><td>站点实时详情</td><td><span class="badge b-ok">可</span></td><td><span class="badge b-ok">可</span>（限自有）</td></tr>
+    <tr><td>GPS 定位查看</td><td><span class="badge b-ok">可</span></td><td><span class="badge b-ok">可</span></td></tr>
+    <tr><td>历史曲线</td><td><span class="badge b-ok">可</span></td><td><span class="badge b-ok">可</span></td></tr>
+    <tr><td>收益统计</td><td><span class="badge b-ok">可</span></td><td><span class="badge b-ok">可</span></td></tr>
+    <tr><td>告警查看</td><td><span class="badge b-ok">可</span></td><td><span class="badge b-ok">可</span></td></tr>
+    <tr><td>标记告警已处理</td><td><span class="badge b-ok">可</span></td><td><span class="badge b-off">不可</span></td></tr>
+    <tr><td>下发远程指令</td><td><span class="badge b-ok">全部电站</span></td><td><span class="badge b-ok">仅自有电站</span></td></tr>
+    <tr><td>查看指令记录</td><td><span class="badge b-ok">全部</span></td><td><span class="badge b-ok">仅自有电站</span></td></tr>
+    <tr><td>修改本人密码</td><td><span class="badge b-ok">可</span></td><td><span class="badge b-ok">可</span></td></tr>
+    <tr><td>管理后台（站点/用户/客户/电价）</td><td><span class="badge b-ok">可</span></td><td><span class="badge b-bad">403 拒绝</span></td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>安全说明：</b>权限校验在服务器端完成，不依赖前端界面的按钮隐藏。
+  因此即使有人绕过界面直接构造请求访问其他电站的数据或下发指令，
+  服务器也会拒绝并返回错误，越权指令不会写入数据库。
+</div>
+
+<!-- ============ 17 ============ -->
+<h2 id="s17"><span class="num">17</span>常见问题</h2>
+
+<h3>Q1：登录后看不到任何电站，显示「暂未关联任何站点」</h3>
+<p>说明你的账号还未关联到任何有电站的产权客户。请联系管理员在「用户管理」中检查
+你的账号是否已选择「关联客户」，并确认该客户名下有已登记的电站。</p>
+
+<h3>Q2：卡片显示「暂无上报数据，等待设备接入…」</h3>
+<p>电站档案存在，但设备还没上报过数据。可能原因：</p>
+<ul>
+  <li>设备刚建档，尚未开机或尚未配置上报参数；</li>
+  <li>设备侧配置的 SN 与后台登记的 SN <b>不一致</b>（最常见）——需现场核对；</li>
+  <li>设备网络中断，SIM 卡欠费或无信号；</li>
+  <li>设备断电。</li>
+</ul>
+<p>请先确认现场设备是否在线，再核对 SN 是否一致。</p>
+
+<h3>Q3：数据「最近上报」时间卡住不更新</h3>
+<p>按顺序排查：</p>
+<ol class="steps">
+  <li>刷新页面确认不是浏览器缓存问题。</li>
+  <li>看该站其他数据（如 PCS 的「上报时间」）是否也在卡 —— 若全部卡住，是整站通信中断。</li>
+  <li>若只卡在某个子系统，是那个设备的问题。</li>
+  <li>确认最近是否下发过 <b>BMS 下电</b>指令 —— 执行后设备会主动失联，属预期行为，需现场上电恢复。</li>
+  <li>联系平台管理员检查服务端数据接收状态。</li>
+</ol>
+
+<h3>Q4：GPS 一直显示「未定位」</h3>
+<p>最常见原因是 GPS 天线安装位置不当。参见第 6.3 节「常见原因排查顺序」。
+注意：GPS 未定位<b>不影响</b>功率、SOC、电池等数据的正常监控。</p>
+
+<h3>Q5：收益全是「—」，或者数字明显不对</h3>
+<ul>
+  <li>全是「—」：该电站<b>未关联电价地域</b>，请管理员到「电价地域」页面关联。</li>
+  <li>数字明显不合理：检查电价配置是否正确（时段类型、时刻、单价是否与当地政策一致）。</li>
+  <li>刚改完电价：收益最长需 10 分钟才重算完成，稍等再看。</li>
+</ul>
+
+<h3>Q6：远程指令按钮是灰的，点不动</h3>
+<p>说明该电站<b>已有指令正在等待设备确认</b>。页面上会显示提示「指令 #N 正在等待设备确认，此期间不可重复下发」。
+请等待设备回执（正常数秒内），或等 60 秒超时后按钮自动恢复。</p>
+
+<h3>Q7：点击指令按钮提示「请先填写下发原因」</h3>
+<p>下发原因框是必填的。请先在输入框中填写操作理由（如「现场检修」），再点击指令按钮。</p>
+
+<h3>Q8：指令显示「超时未回执」，但我不确定设备是否真的停了</h3>
+<p>超时只代表没收到设备的回执，<b>不代表指令未生效</b>。请到站点详情页看实时数据：
+若「电池功率」「有功功率」已归零，说明实际已停机；若数据照常，说明设备没执行。
+无法判断时应电话联系现场人员核实。</p>
+
+<h3>Q9：为什么我这个客户账号看不到「管理后台」菜单</h3>
+<p>「管理后台」是管理员专属功能，客户账号不显示该入口。如需调整电站配置或电价，请联系平台管理员。</p>
+
+<h3>Q10：忘记密码</h3>
+<p>平台不支持自助找回。请联系管理员在「用户管理」中重置，重置后的密码为 <code>NewPass@123</code>，
+登录后请立即修改。</p>
+
+<h3>Q11：在手机上能用吗</h3>
+<p>可以。界面已做响应式适配，用手机浏览器访问同一地址即可查看全部功能。
+由于图表较多，<b>建议用平板或电脑做数据分析</b>，手机更适合快速查看状态与接收异常提醒。</p>
+
+<h3>Q12：数据多久刷新一次</h3>
+<table>
+  <thead><tr><th>内容</th><th>刷新频率</th></tr></thead>
+  <tbody>
+    <tr><td>站点详情页实时数据</td><td>每 10 秒自动刷新</td></tr>
+    <tr><td>GPS 定位时效</td><td>每 1 秒自动刷新</td></tr>
+    <tr><td>设备上报间隔</td><td>取决于设备配置（演示环境为 5 秒）</td></tr>
+    <tr><td>收益统计核算</td><td>每 10 分钟重算一次</td></tr>
+    <tr><td>站点总览</td><td>进入页面时加载，需手动刷新页面更新</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 18 ============ -->
+<h2 id="s18"><span class="num">18</span>使用注意事项</h2>
+
+<h3>18.1 安全用网</h3>
+<ul>
+  <li><b>首次登录立即改密码</b>，不要长期使用初始密码。</li>
+  <li>不要在公共电脑上勾选「记住密码」；使用完公共电脑务必点「退出」。</li>
+  <li>账号是权限凭证，<b>不要多人共用一个账号</b> —— 否则指令日志无法区分实际操作人，出现问题无法追溯。</li>
+  <li>不要在社交媒体、群聊中发送账号密码。</li>
+</ul>
+
+<h3>18.2 远程指令的严肃性</h3>
+<ul>
+  <li>下发前<b>务必确认目标电站选对了</b>（页面上方标题显示的电站名与你想要操作的是否一致）。</li>
+  <li><b>下发原因请如实填写</b>，这是审计依据，不要填「test」「123」之类无意义内容。</li>
+  <li><b>BMS 下电属于不可逆远程操作</b>，执行即失联、必须现场恢复。每次使用前请确认：
+  现场是否已安排好人员？是否真的没有其他更温和的手段（如 PCS 停机）可以替代？</li>
+  <li>指令「执行成功」后请到实时数据区<b>复核实际效果</b>，不要只看状态标签。</li>
+  <li>遇到「超时未回执」不要连续重复点击，先核实设备真实状态。</li>
+</ul>
+
+<h3>18.3 数据使用</h3>
+<ul>
+  <li>收益统计是<b>基于遥测数据的核算值</b>，用于运营参考；正式结算请以关口电表读数为准。</li>
+  <li>动态页面的数值随设备上报实时变化，属正常现象。</li>
+  <li>发现数据明显异常（如功率出现负的极大值、SOC 跳变）时，记录时间点并联系厂家排查设备。</li>
+</ul>
+
+<h3>18.4 日常运维建议</h3>
+<table>
+  <thead><tr><th>周期</th><th>建议动作</th></tr></thead>
+  <tbody>
+    <tr><td><b>每日</b></td><td>登录查看站点总览，检查状态徽标、定位标识、未处理告警</td></tr>
+    <tr><td><b>每日</b></td><td>核对各站今日充放电量与 SOC 是否正常</td></tr>
+    <tr><td><b>每周</b></td><td>查看历史曲线，观察 SOC 与功率形态是否符合策略预期</td></tr>
+    <tr><td><b>每周</b></td><td>查看 BMS 电芯一致性图，关注压差是否扩大</td></tr>
+    <tr><td><b>每周</b></td><td>筛选「超时未回执」指令，处理遗留问题</td></tr>
+    <tr><td><b>每月</b></td><td>查看按月收益统计，做运营分析</td></tr>
+    <tr><td><b>每月</b></td><td>核对各站分时电价配置是否与最新政策一致</td></tr>
+    <tr><td><b>每季</b></td><td>清理无效账号，核查权限配置是否仍然正确</td></tr>
+  </tbody>
+</table>
+
+<div class="tipbox">
+  <b>建立自己的巡检习惯：</b>建议固定每天上午用一个时间段完成上述每日动作，形成流程。
+  平台已经把关键异常（告警、未定位、待确认指令）都集中在站点总览与左侧站点树，
+  <b>一次浏览 3 分钟即可掌握全部电站状态</b>。
+</div>
+
+<div class="footer">
+  储能远程监控平台 · 功能说明与使用手册 V1.0 &nbsp;|&nbsp; 如需技术支持请联系平台管理员
+</div>
+
+</div>
+</main>
+</div>
+
+<script>
+/* 滚动时高亮当前章节 */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.sb-nav a'));
+  var targets = links.map(function (a) {
+    var el = document.querySelector(a.getAttribute('href'));
+    return { a: a, el: el };
+  }).filter(function (t) { return t.el; });
+
+  function onScroll() {
+    var y = window.scrollY + 140;
+    var cur = null;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i].el.offsetTop <= y) { cur = targets[i]; }
+    }
+    for (var j = 0; j < links.length; j++) { links[j].className = ''; }
+    if (cur) { cur.a.className = 'on'; }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "db": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "name": "ess_monitor2",
+    "user": "ess2_app",
+    "pass": "Ess2App_2026"
+  },
+  "mqtt": {
+    "host": "127.0.0.1",
+    "port": 1883,
+    "user": "ess2dev",
+    "pass": "Ess2Mqtt_2026",
+    "topic_prefix": "ess2"
+  },
+  "site": {
+    "name": "储能远程监控平台（新站）",
+    "base_url": "/ess2",
+    "command_timeout_sec": 60
+  }
+}

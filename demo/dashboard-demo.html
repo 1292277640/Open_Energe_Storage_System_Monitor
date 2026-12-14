@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演示 - 储能站点实时监控（静态演示页）</title>
+<script src="../inc/js/echarts.min.js"></script>
+<style>
+:root{--primary:#2563eb;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--ok:#16a34a;--bad:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+.topbar{display:flex;align-items:center;gap:28px;background:#0f2a4a;color:#fff;height:56px;padding:0 24px}
+.brand{font-size:17px;font-weight:700}
+.tag{background:rgba(255,255,255,.15);border-radius:999px;padding:3px 12px;font-size:12px;color:#93c5fd;margin-left:auto}
+.container{max-width:1200px;margin:0 auto;padding:22px 20px 40px}
+.page-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+.page-head h1{font-size:20px}
+.muted{color:var(--muted)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .label{color:var(--muted);font-size:13px;margin-bottom:6px}
+.kpi .value{font-size:24px;font-weight:700}
+.kpi .unit{font-size:13px;color:var(--muted);margin-left:2px}
+.kpi.blue .value{color:var(--primary)}
+.kpi.green .value{color:var(--ok)}
+.kpi.orange .value{color:#d97706}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:18px}
+.chart-box{width:100%;height:320px}
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+table.tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tbl th,.tbl td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+.tbl th{background:#f8fafc;color:var(--muted)}
+.badge{font-size:12px;padding:2px 10px;border-radius:999px;color:#fff}
+.b-warn{background:#d97706}.b-crit{background:var(--bad)}.b-ok{background:var(--ok)}
+.note{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:13px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">⚡ 储能远程监控平台</div>
+  <span class="tag">静态演示页 · 实际系统为 PHP 7.0 + MariaDB + MQTT</span>
+</header>
+<div class="container">
+  <div class="page-head">
+    <h1>示范园区A座储能站</h1>
+    <span class="muted">SN: ESS20260901001 · 示例市高新区科创路1号</span>
+    <span style="margin-left:auto" class="muted">数据每 3 秒模拟刷新</span>
+  </div>
+
+  <div class="note">本页为界面效果演示（纯前端模拟数据）。实际系统中，数据由设备经 MQTT 上报 → 入库服务写入 MariaDB → PHP 页面带鉴权读取。</div>
+
+  <div class="kpi-grid">
+    <div class="kpi blue"><div class="label">电池 SOC</div><div class="value" id="k-soc">—<span class="unit">%</span></div></div>
+    <div class="kpi"><div class="label">光伏功率</div><div class="value" id="k-pv">—<span class="unit">kW</span></div></div>
+    <div class="kpi"><div class="label">电网功率（购电+）</div><div class="value" id="k-grid">—<span class="unit">kW</span></div></div>
+    <div class="kpi"><div class="label">负载功率</div><div class="value" id="k-load">—<span class="unit">kW</span></div></div>
+    <div class="kpi green"><div class="label">电池功率（充电+）</div><div class="value" id="k-bat">—<span class="unit">kW</span></div></div>
+    <div class="kpi orange"><div class="label">今日充电量</div><div class="value" id="k-dc">—<span class="unit">kWh</span></div></div>
+    <div class="kpi orange"><div class="label">今日放电量</div><div class="value" id="k-dd">—<span class="unit">kWh</span></div></div>
+    <div class="kpi"><div class="label">电池温度</div><div class="value" id="k-t">—<span class="unit">℃</span></div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="chart"><div id="gauge" class="chart-box"></div></div>
+    <div class="chart"><div id="gauge2" class="chart-box"></div></div>
+  </div>
+
+  <div class="chart"><div id="chart-power" class="chart-box"></div></div>
+  <div class="chart"><div id="chart-soc" class="chart-box"></div></div>
+
+  <table class="tbl">
+    <tr><th>时间</th><th>级别</th><th>内容</th><th>状态</th></tr>
+    <tr><td>2026-09-17 16:42:10</td><td><span class="badge b-warn">警告</span></td><td>电池簇2温度偏高: 42.6℃</td><td class="muted">已处理</td></tr>
+    <tr><td>2026-09-16 03:15:44</td><td><span class="badge b-ok">提示</span></td><td>电网停电，系统切换离网模式</td><td class="muted">已处理</td></tr>
+    <tr><td>2026-09-15 11:02:31</td><td><span class="badge b-crit">严重</span></td><td>PCS 通信中断 120 秒</td><td class="muted">已处理</td></tr>
+  </table>
+</div>
+
+<script>
+// ---- 模拟数据生成 ----
+var soc = 76.4, dc = 320.5, dd = 268.2, T = 28.6;
+var times = [], pvArr = [], gridArr = [], loadArr = [], batArr = [], socArr = [];
+var now = Date.now();
+for (var i = 96; i >= 0; i--) {
+  var t = new Date(now - i * 15 * 60000);
+  var hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+  times.push(hh);
+  var hour = t.getHours() + t.getMinutes() / 60;
+  var pv = 6 <= hour && hour <= 18 ? 180 * Math.sin((hour - 6) / 12 * Math.PI) : 0;
+  pv = Math.max(0, pv + (Math.random() - 0.5) * 12);
+  var load = 90 + Math.sin(hour / 24 * Math.PI * 2) * 22 + (Math.random() - 0.5) * 10;
+  var bat, grid;
+  if (pv >= load) { bat = pv - load; grid = 0; } else { bat = -(load - pv) * 0.6; grid = load - pv + bat; }
+  pvArr.push(+pv.toFixed(1)); loadArr.push(+load.toFixed(1));
+  batArr.push(+bat.toFixed(1)); gridArr.push(+grid.toFixed(1));
+  socArr.push(Math.max(10, Math.min(100, 45 + 40 * Math.sin((hour - 6) / 12 * Math.PI))));
+}
+
+function fmt(v, d) { return v === null || v === undefined ? '—' : (Math.round(v * 10) / 10).toFixed(d === undefined ? 1 : d); }
+function refresh() {
+  var hour = new Date().getHours() + new Date().getMinutes() / 60;
+  var pv = Math.max(0, 150 * Math.sin(Math.max(0, (hour - 6)) / 12 * Math.PI) + (Math.random() - .5) * 10);
+  var load = 92 + (Math.random() - .5) * 14;
+  var bat = pv >= load ? pv - load : -(load - pv) * .6;
+  var grid = pv >= load ? 0 : load - pv + bat;
+  soc = Math.max(15, Math.min(98, soc + bat / 400));
+  dc += Math.max(0, bat) * 3 / 3600; dd += Math.max(0, -bat) * 3 / 3600;
+  T = 27 + Math.random() * 3;
+  set('k-soc', Math.round(soc), '%'); set('k-pv', fmt(pv), 'kW'); set('k-grid', fmt(grid), 'kW');
+  set('k-load', fmt(load), 'kW'); set('k-bat', fmt(bat), 'kW');
+  set('k-dc', fmt(dc), 'kWh'); set('k-dd', fmt(dd), 'kWh'); set('k-t', fmt(T), '℃');
+  renderGauges(); pushPoint(pv, grid, load, bat);
+}
+function set(id, v, u) { document.getElementById(id).innerHTML = v + '<span class="unit">' + u + '</span>'; }
+
+var g1 = echarts.init(document.getElementById('gauge'));
+var g2 = echarts.init(document.getElementById('gauge2'));
+function renderGauges() {
+  g1.setOption(gaugeOpt('电池 SOC', Math.round(soc), '{value}%', '#2563eb'));
+  g2.setOption(gaugeOpt('电池 SOH', 98.5, '{value}%', '#16a34a'));
+}
+function gaugeOpt(name, val, fmtStr, color) {
+  return {
+    title: { text: name, left: 'center', top: 8, textStyle: { fontSize: 14, color: '#64748b' } },
+    series: [{ type: 'gauge', min: 0, max: 100, radius: '90%', center: ['50%', '60%'],
+      progress: { show: true, width: 14, itemStyle: { color: color } },
+      axisLine: { lineStyle: { width: 14, color: [[1, '#e2e8f0']] } },
+      pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false },
+      axisLabel: { color: '#94a3b8', distance: 18, fontSize: 11 },
+      detail: { formatter: fmtStr, fontSize: 32, color: '#0f172a', offsetCenter: [0, '10%'] },
+      data: [{ value: val }] }]
+  };
+}
+
+var pc = echarts.init(document.getElementById('chart-power'));
+var sc = echarts.init(document.getElementById('chart-soc'));
+pc.setOption({
+  title: { text: '功率曲线 (kW) — 近24小时', left: 10, top: 6, textStyle: { fontSize: 14, color: '#64748b' } },
+  tooltip: { trigger: 'axis' }, legend: { top: 8, right: 20 },
+  grid: { left: 50, right: 24, top: 48, bottom: 40 },
+  xAxis: { type: 'category', data: times },
+  yAxis: { type: 'value' },
+  series: [
+    { name: '光伏', type: 'line', data: pvArr, smooth: true, showSymbol: false, areaStyle: { opacity: .12 }, itemStyle: { color: '#f59e0b' } },
+    { name: '电网(购+)', type: 'line', data: gridArr, smooth: true, showSymbol: false, itemStyle: { color: '#64748b' } },
+    { name: '负载', type: 'line', data: loadArr, smooth: true, showSymbol: false, itemStyle: { color: '#16a34a' } },
+    { name: '电池(充+)', type: 'line', data: batArr, smooth: true, showSymbol: false, itemStyle: { color: '#2563eb' } }
+  ]
+});
+sc.setOption({
+  title: { text: 'SOC / 电池温度 — 近24小时', left: 10, top: 6, textStyle: { fontSize: 14, color: '#64748b' } },
+  tooltip: { trigger: 'axis' }, legend: { top: 8, right: 20 },
+  grid: { left: 50, right: 50, top: 48, bottom: 40 },
+  xAxis: { type: 'category', data: times },
+  yAxis: [{ type: 'value', max: 100 }, { type: 'value' }],
+  series: [
+    { name: 'SOC (%)', type: 'line', data: socArr, smooth: true, showSymbol: false, lineStyle: { width: 2, color: '#2563eb' }, itemStyle: { color: '#2563eb' } },
+    { name: '温度 (℃)', type: 'line', yAxisIndex: 1, data: times.map(function () { return 27 + Math.random() * 3; }), smooth: true, showSymbol: false, lineStyle: { width: 2, color: '#d97706' }, itemStyle: { color: '#d97706' } }
+  ]
+});
+window.addEventListener('resize', function () { g1.resize(); g2.resize(); pc.resize(); sc.resize(); });
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

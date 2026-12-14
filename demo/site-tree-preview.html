@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>效果预览 - 左侧站点树（客户 → 储能项目）</title>
+<link rel="stylesheet" href="../inc/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">⚡ 储能远程监控平台</div>
+  <nav>
+    <a href="#">站点总览</a>
+    <a class="active" href="#">历史曲线</a>
+    <a href="#">告警记录</a>
+    <a href="#">收益统计</a>
+  </nav>
+  <div class="userbox"><span>系统管理员</span><a href="#">退出</a></div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-head">
+      <span>客户 / 储能项目</span>
+      <span class="cnt">3 个项目</span>
+    </div>
+
+    <a class="tnode" href="#"><span class="ticon">▦</span><span class="tname">站点总览</span></a>
+
+    <ul class="tree">
+      <li>
+        <details open>
+          <summary title="示例客户A（园区业主）">
+            <span class="tname">示例客户A（园区业主）</span><span class="cnt">(2)</span>
+          </summary>
+          <ul>
+            <li>
+              <a class="tnode active" href="#"><i class="dot dot-online"></i><span class="tname">示范园区A座储能站</span></a>
+            </li>
+            <li>
+              <a class="tnode" href="#"><i class="dot dot-alarm"></i><span class="tname">示范工厂B区储能站</span><span class="tbadge">1</span></a>
+            </li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary title="示例客户B（工厂业主）">
+            <span class="tname">示例客户B（工厂业主）</span><span class="cnt">(1)</span>
+          </summary>
+          <ul>
+            <li>
+              <a class="tnode" href="#"><i class="dot dot-offline"></i><span class="tname">物流园C仓储能站</span></a>
+            </li>
+          </ul>
+        </details>
+      </li>
+    </ul>
+
+    <div class="sb-foot muted small">绿=在线 · 红=告警 · 灰=离线；点击项目进入实时详情</div>
+  </aside>
+
+  <main class="container container-flat">
+    <div class="page-head">
+      <h1>示范园区A座储能站</h1>
+      <span class="muted">SN: ESS20260901001 · 示例市高新区科创路1号</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi blue"><div class="label">电池 SOC</div><div class="value">57<span class="unit">%</span></div></div>
+      <div class="kpi blue"><div class="label">光伏功率</div><div class="value">86.4<span class="unit">kW</span></div></div>
+      <div class="kpi"><div class="label">电网功率</div><div class="value">12.1<span class="unit">kW</span></div></div>
+      <div class="kpi green"><div class="label">电池功率</div><div class="value">-42.7<span class="unit">kW</span></div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:15px;margin-bottom:8px">说明</h3>
+      <p class="muted small" style="line-height:1.9">
+        此页仅用于预览左侧站点树的样式效果（静态示例数据）。<br>
+        实际系统中：左侧树出现在「站点实时详情 / 历史曲线 / 告警记录 / 收益统计」页面，<br>
+        按登录用户的产权过滤 —— 管理员看到全部客户与站点，客户账号只看到自己名下的储能项目；<br>
+        当前所在站点高亮显示，站点状态用彩色圆点标示，未处理告警数显示为红色角标，<br>
+        客户节点可点击折叠/展开，窄屏（&lt;900px）自动变为顶部横向排列。
+      </p>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">工商业储能远程监控平台 · PHP 7.0 + MariaDB + MQTT</footer>
+</body>
+</html>
